@@ -117,12 +117,13 @@ function paintStyles() {
     </button>`).join("");
   $$("#f-style .style").forEach((b) => b.addEventListener("click", () => {
     state.style = b.dataset.style;
-    // The form always sends the checkbox, so leaving it ticked would hand
-    // depth parallax back to a stick-figure drawing every time. Depth
-    // estimation on flat art returns noise and the layers tear as the camera
-    // moves — so the switch follows the look, and can still be overridden.
+    // A flat style may switch depth off, but choosing a rich style must never
+    // silently switch it on. Depth is deliberately opt-in because a bad map can
+    // tear a character apart during an otherwise clean camera move.
     const picked = state.options.styles.find((s) => s.name === state.style);
-    if (picked && picked.name !== "random") $("#f-parallax").checked = !picked.flat;
+    if (picked && picked.name !== "random" && picked.flat) {
+      $("#f-parallax").checked = false;
+    }
     paintStyles();
   }));
 }
@@ -153,6 +154,8 @@ $("#btn-create").addEventListener("click", async () => {
     motion_intensity: $("#f-motion").value,
     draft: $("#f-draft").checked,
     parallax: $("#f-parallax").checked,
+    micro_animation: $("#f-micro").checked,
+    blinks: $("#f-micro").checked,
     sfx: $("#f-sfx").checked,
     loudness: $("#f-loudness").checked,
     // Each format wants a different caption style, so the checkbox says which

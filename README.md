@@ -83,10 +83,30 @@ thirds, speech bubbles, phrase captions on a gradient scrim.
 
 ## Setup
 
+The beginner path is one click:
+
+- **macOS:** double-click `Install.command`, then `Start.command`.
+- **Windows:** double-click `Install.bat`, then `Start.bat`.
+- **Linux:** run `./install.sh`, then `./start.sh`.
+- **Any platform:** run `python3 installer.py` once, then `python app.py` from
+  the created environment.
+
+The installer creates `.venv`, installs every dependency, and creates `.env`
+without ever overwriting existing keys. See `installation.txt` for the full
+beginner guide, optional services, current cost examples, and troubleshooting.
+Use Python 3.10-3.13; Python 3.12 is recommended for the widest AI-package
+compatibility. The launchers prefer a supported Python automatically.
+On Windows or Linux it detects NVIDIA automatically and installs an official
+CUDA-enabled PyTorch wheel; on Apple Silicon, the animation upscaler uses
+MLX/Metal. Rendering, captions, camera motion, upscale and frame interpolation
+all run on the user's own computer.
+
+Manual fallback:
+
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env      # then add your two keys
+cp .env.example .env      # then add the keys you want to use
 ```
 
 ### Security and privacy
@@ -106,7 +126,7 @@ cp .env.example .env      # then add your two keys
 See [SECURITY.md](SECURITY.md) for the disclosure process and the repository's
 safe-publishing checklist.
 
-You need:
+Available integrations:
 
 - **`GEMINI_API_KEY`** — script and images. Script writing runs on the free
   tier. **Image generation does not**: every Gemini image model — the ones
@@ -117,8 +137,9 @@ You need:
   falls back to the free Pollinations endpoint, which works but has no
   reference-image support — so character consistency is weaker. Enable billing
   at [aistudio.google.com](https://aistudio.google.com) to get the real thing.
-- **`ELEVENLABS_API_KEY`** — the narrator. Set `TTS_BACKEND=gemini` to use
-  Gemini's TTS instead.
+- **`ELEVENLABS_API_KEY`** — optional premium narration, music and sound
+  effects. Set `TTS_BACKEND=gemini` to use Gemini's TTS instead. Captions are
+  aligned locally with Whisper and do not require ElevenLabs.
 
 ---
 
@@ -228,16 +249,23 @@ python main.py --topic "…" --minutes 1 --vertical
 | `--style` | `comic_noir` | also `photo_doc`, `archival` |
 | `--captions` | `documentary` | also `shorts`, `none` |
 | `--motion` | `subtle` | also `medium`, `strong` |
-| `--no-parallax` | off | flat Ken Burns; roughly halves render time |
+| `--parallax` | off | opt into depth-based 2.5D motion |
+| `--no-parallax` | off | explicitly force the default flat Ken Burns motion |
 | `--layers` | `4` | depth layers per still — more is smoother and slower |
 | `--voice` | George | any ElevenLabs voice id |
 | `--music` | — | path to a bed; ducked to 6% under the voice |
 | `--no-bubbles`, `--no-grain` | off | turn off the comic furniture |
-| `--no-fx` | off | no blinks, flicker, dust or breathing |
+| `--fx` | off | opt into regenerated micro-animation patches |
+| `--no-fx` | off | explicitly force the default camera-only motion |
 | `--no-sfx` | off | narration only, no diegetic sound |
 | `--script-only`, `--no-render` | off | stop early |
 
 Everything above also has an `.env` equivalent — see `.env.example`.
+
+Depth and micro-animation are deliberately off by default. Clean camera
+movement plus transitions are faster, spend no image-patch credits, and do not
+stretch illustrated faces or pull a character across estimated depth layers.
+Enable either effect only after a short preview looks clean.
 
 ---
 

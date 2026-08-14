@@ -29,6 +29,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
+from config import PROJECTS_DIR
 from modules.pipeline import STAGE_LABELS, STAGE_ORDER, Event
 
 # Enough scrollback to cover a whole render's chatter without holding a
@@ -175,8 +176,10 @@ class _Tee(io.TextIOBase):
 # process died is shown as interrupted rather than silently resumed, because
 # resuming something whose thread is gone is how you get two renders writing to
 # one file.
-HISTORY = Path(os.getenv("JOB_HISTORY", Path.home() / ".cache" / "youtube-agent"
-                         / "jobs.json"))
+# Keep queue history beside this installation's generated projects. The old
+# home-wide cache made a brand-new clone display jobs created by another copy
+# of the app on the same user account.
+HISTORY = Path(os.getenv("JOB_HISTORY", PROJECTS_DIR / ".jobs.json"))
 HISTORY_LIMIT = 60
 
 

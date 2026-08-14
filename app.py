@@ -47,6 +47,11 @@ WEB = ROOT / "web"
 HOST = os.getenv("APP_HOST", "127.0.0.1")
 PORT = int(os.getenv("APP_PORT", 7860))
 
+# `output/` is intentionally absent from GitHub because it may contain private
+# media and paid generations. A clean download must therefore create it before
+# the first Projects request instead of returning a 500 on an empty install.
+PROJECTS_DIR.mkdir(parents=True, exist_ok=True)
+
 app = FastAPI(title="Shorts Agent")
 
 
@@ -280,7 +285,7 @@ def _apply(cfg: Config, params: dict) -> Config:
         cfg.profile = "draft"
     # Explicit switches win over the style's own preferences — the style set
     # them a moment ago, and the person is looking at the form now.
-    for flag in ("parallax", "micro_animation", "sfx", "loudness", "bubbles",
+    for flag in ("parallax", "micro_animation", "blinks", "sfx", "loudness", "bubbles",
                  "free_media", "footage", "fact_check", "research"):
         if flag in params and params[flag] is not None:
             setattr(cfg, flag, bool(params[flag]))

@@ -81,12 +81,18 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--motion", default="", help="subtle | medium | strong | kinetic | frantic")
     p.add_argument("--no-bubbles", action="store_true", help="Disable comic speech bubbles")
     p.add_argument("--no-grain", action="store_true", help="Disable grain/halftone finishing")
-    p.add_argument("--no-parallax", action="store_true",
-                   help="Flat Ken Burns instead of depth-based 2.5D motion (faster)")
+    depth = p.add_mutually_exclusive_group()
+    depth.add_argument("--parallax", action="store_true",
+                       help="Enable optional depth-based 2.5D motion")
+    depth.add_argument("--no-parallax", action="store_true",
+                       help="Force flat Ken Burns motion (the default; kept for compatibility)")
     p.add_argument("--layers", type=int, default=0,
                    help="Depth layers per still (default 4; more = smoother, slower)")
-    p.add_argument("--no-fx", action="store_true",
-                   help="No blinks, screen flicker, dust or breathing")
+    effects = p.add_mutually_exclusive_group()
+    effects.add_argument("--fx", action="store_true",
+                         help="Enable optional micro-animation patches")
+    effects.add_argument("--no-fx", action="store_true",
+                         help="Force camera-only motion (the default; kept for compatibility)")
     p.add_argument("--no-sfx", action="store_true",
                    help="Narration only — no diegetic sound effects or room tone")
 
@@ -155,12 +161,17 @@ def build_config(args: argparse.Namespace) -> Config:
         cfg.bubbles = False
     if args.no_grain:
         cfg.grain = cfg.halftone = cfg.chromatic = False
-    if args.no_parallax:
+    if args.parallax:
+        cfg.parallax = True
+    elif args.no_parallax:
         cfg.parallax = False
     if args.layers:
         cfg.parallax_layers = max(2, args.layers)
-    if args.no_fx:
+    if args.fx:
+        cfg.micro_animation = cfg.blinks = True
+    elif args.no_fx:
         cfg.micro_animation = False
+        cfg.blinks = False
     if args.no_sfx:
         cfg.sfx = False
     if args.voice:
@@ -221,12 +232,18 @@ def resume_overrides(args: argparse.Namespace) -> dict:
         overrides["profile"] = "final"
     if args.high:
         overrides["profile"] = "high"
-    if args.no_parallax:
+    if args.parallax:
+        overrides["parallax"] = True
+    elif args.no_parallax:
         overrides["parallax"] = False
     if args.layers:
         overrides["parallax_layers"] = max(2, args.layers)
-    if args.no_fx:
+    if args.fx:
+        overrides["micro_animation"] = True
+        overrides["blinks"] = True
+    elif args.no_fx:
         overrides["micro_animation"] = False
+        overrides["blinks"] = False
     if args.no_sfx:
         overrides["sfx"] = False
     if args.music:

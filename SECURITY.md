@@ -23,13 +23,16 @@ locally and add credentials there.
 
 Before pushing:
 
-1. Review `git diff --cached --name-only`.
-2. Confirm `.env`, `.env.backup`, `output/`, generated assets, and raw media
+1. Run `python tools/release_check.py`. It blocks credential-shaped values,
+   personal absolute paths, generated media, local model weights, and missing
+   installer files.
+2. Review `git diff --cached --name-only`.
+3. Confirm `.env`, `.env.backup`, `output/`, generated assets, and raw media
    are ignored with `git check-ignore -v`.
-3. Scan staged text for provider keys, access tokens, private-key headers,
+4. Scan staged text for provider keys, access tokens, private-key headers,
    personal paths, and email addresses.
-4. Verify no media or credential file extensions are tracked.
-5. Publish privately first and inspect the remote file tree before considering
+5. Verify no media or credential file extensions are tracked.
+6. Publish privately first and inspect the remote file tree before considering
    any visibility change.
 
 If a secret reaches Git history, revoke and rotate it before attempting history

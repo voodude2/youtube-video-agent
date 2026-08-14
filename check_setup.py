@@ -127,15 +127,19 @@ def check_elevenlabs() -> bool:
         return False
 
     voice = os.getenv("ELEVENLABS_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb")
-    response = requests.post(
-        f"https://api.elevenlabs.io/v1/text-to-speech/{voice}",
-        headers={"xi-api-key": key, "Content-Type": "application/json"},
-        json={
-            "text": "This is a documentary narration test of moderate length.",
-            "model_id": os.getenv("ELEVENLABS_MODEL_ID", "eleven_multilingual_v2"),
-        },
-        timeout=60,
-    )
+    try:
+        response = requests.post(
+            f"https://api.elevenlabs.io/v1/text-to-speech/{voice}",
+            headers={"xi-api-key": key, "Content-Type": "application/json"},
+            json={
+                "text": "This is a documentary narration test of moderate length.",
+                "model_id": os.getenv("ELEVENLABS_MODEL_ID", "eleven_multilingual_v2"),
+            },
+            timeout=60,
+        )
+    except requests.RequestException as exc:
+        line(FAIL, "ElevenLabs (narrator)", f"network error: {str(exc)[:55]}")
+        return False
 
     if response.status_code == 200:
         line(OK, "ElevenLabs (narrator)", f"voice {voice}")
@@ -169,6 +173,18 @@ def check_local() -> None:
         line(OK, "MoviePy (the edit)", moviepy.__version__)
     except Exception as exc:  # noqa: BLE001
         line(FAIL, "MoviePy (the edit)", str(exc)[:70])
+
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            line(OK, "Local AI acceleration", f"CUDA — {torch.cuda.get_device_name(0)}")
+        elif getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+            line(OK, "Local AI acceleration", "Apple Metal / MPS")
+        else:
+            line(WARN, "Local AI acceleration", "CPU — works, but upscale/depth are slower")
+    except Exception as exc:  # noqa: BLE001
+        line(WARN, "Local AI acceleration", str(exc)[:70])
 
 
 # ─────────────────────────────────────────────────────────────────────────────

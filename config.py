@@ -789,11 +789,16 @@ class Config:
     # 2.5D parallax: estimate depth per still and move its layers separately,
     # so the picture has volume instead of being a flat pan. Falls back to
     # plain Ken Burns if the depth model is unavailable.
-    parallax: bool = os.getenv("PARALLAX", "true").lower() == "true"
+    # Flat camera motion is the safe default. Depth is opt-in because it is
+    # slower and can tear illustrated characters when the estimated layers cut
+    # through a face or body.
+    parallax: bool = os.getenv("PARALLAX", "false").lower() == "true"
     parallax_layers: int = int(os.getenv("PARALLAX_LAYERS", 4))
     # Micro-animations: blinks, screen flicker, drifting particles, breathing.
-    micro_animation: bool = os.getenv("MICRO_ANIMATION", "true").lower() == "true"
-    blinks: bool = os.getenv("BLINKS", "true").lower() == "true"
+    # Extra regenerated patches can cost cloud credits and may wobble between
+    # frames, so the default edit uses camera motion and transitions only.
+    micro_animation: bool = os.getenv("MICRO_ANIMATION", "false").lower() == "true"
+    blinks: bool = os.getenv("BLINKS", "false").lower() == "true"
     grain: bool = True
     vignette: bool = True
     halftone: bool = os.getenv("HALFTONE", "true").lower() == "true"

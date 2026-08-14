@@ -63,6 +63,22 @@ MODELS = {
 }
 
 
+def _torch_device(torch_module=None):
+    """Choose the fastest PyTorch device available on this computer."""
+    if torch_module is None:
+        import torch as torch_module
+
+    # CUDA must be checked explicitly. The old MPS-or-CPU expression made an
+    # RTX workstation render on its CPU even when a CUDA-enabled wheel was
+    # installed and visible to PyTorch.
+    if torch_module.cuda.is_available():
+        return torch_module.device("cuda")
+    mps = getattr(torch_module.backends, "mps", None)
+    if mps is not None and mps.is_available():
+        return torch_module.device("mps")
+    return torch_module.device("cpu")
+
+
 def _probe(path: Path) -> dict:
     """Width, height, fps and duration, read straight off the container."""
     import json as _json
@@ -364,7 +380,7 @@ def realesrgan(src: Path, dst: Path, name: str = "animevideo",
     import numpy as np
     import torch
 
-    device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+    device = _torch_device(torch)
     half = half and device.type != "cpu"
     net = _load(name, device, half=half)
     dtype = torch.float16 if half else torch.float32
@@ -377,7 +393,12 @@ def realesrgan(src: Path, dst: Path, name: str = "animevideo",
 
     # The big photographic network cannot take a whole 1080p frame at once.
     if tile == 0 and MODELS[name]["arch"] == "rrdb" and w * h > 640 * 640:
-        tile = 256
+        tile = 384 if device.type == "cuda" else 256
+    elif tile == 0 and device.type == "cuda" and w * h > 1280 * 720:
+        # The compact anime model is small, but a full 4x output plus feature
+        # maps can still waste several GB at 1080p. Tiling keeps CUDA memory
+        # bounded and makes 8-24 GB NVIDIA cards reliable.
+        tile = 768
     print(f"   {w}x{h} → {out_w}x{out_h}  {name} on {device.type}"
           f"{' fp16' if half else ''}"
           f"{f' tile={tile}' if tile else ''}  ~{frames} frames")

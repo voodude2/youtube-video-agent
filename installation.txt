@@ -1,0 +1,215 @@
+AI VIDEO AGENT — BEGINNER INSTALLATION GUIDE
+Last updated: August 14, 2026
+
+WHAT THIS APP DOES
+------------------
+AI Video Agent turns a topic into a finished YouTube Short or documentary. It
+can write the script, create or find visuals, record narration, align captions,
+add music and sound effects, render locally, repurpose a long video as a Short,
+and upscale an existing video.
+
+There is a free workflow. A free Gemini API key can write the script, while
+Pollinations or free stock libraries provide visuals and your computer performs
+the edit, captions and render. Optional paid services improve image consistency,
+voice quality, music and sound effects.
+
+
+BEFORE YOU START
+----------------
+1. Install Python 3.10 through 3.13 from:
+   https://www.python.org/downloads/
+
+   Python 3.12 is recommended because it currently has the broadest PyTorch
+   wheel compatibility across macOS, Windows and Linux. Avoid Python 3.14 until
+   PyTorch, Whisper and the other AI dependencies publish compatible wheels.
+
+2. Download this project from GitHub:
+   - Open the repository.
+   - Click Code.
+   - Click Download ZIP.
+   - Extract the ZIP to a normal folder such as Documents or Desktop.
+
+3. Keep the project path simple. Avoid running it directly from inside the ZIP.
+
+
+EASIEST INSTALLATION — macOS
+----------------------------
+1. Open the extracted project folder.
+2. Double-click Install.command.
+3. If macOS blocks it, Control-click Install.command, choose Open, then Open
+   again. This is normally required only the first time.
+4. Wait until the terminal says "Installation finished."
+5. Double-click Start.command. The app opens in your browser at:
+   http://127.0.0.1:7860
+
+You do not need to type terminal commands. Start.command also detects a missing
+installation and runs the installer automatically.
+
+
+EASIEST INSTALLATION — Windows
+------------------------------
+1. Open the extracted project folder.
+2. Double-click Install.bat.
+3. Wait until the window says "Installation finished."
+4. Double-click Start.bat. The app opens in your browser at:
+   http://127.0.0.1:7860
+
+If Windows says that "py" is not recognized, reinstall Python from python.org
+and enable "Add Python to PATH" in the installer.
+
+
+EASIEST INSTALLATION — Linux
+----------------------------
+Open a terminal in the extracted folder and run:
+
+  chmod +x install.sh start.sh
+  ./install.sh
+  ./start.sh
+
+
+UNIVERSAL ONE-COMMAND INSTALLATION
+----------------------------------
+If you prefer the terminal, open it inside the project folder and run:
+
+  python3 installer.py
+
+On Windows, use:
+
+  py -3 installer.py
+
+The installer creates an isolated .venv folder, installs every Python package,
+and creates a private .env settings file. It never overwrites an existing .env,
+so updates do not erase your keys or preferences.
+
+On Windows and Linux, the installer detects an NVIDIA GPU with nvidia-smi. When
+one is present, it installs an official CUDA-enabled PyTorch wheel before the
+rest of the dependencies. This allows depth and Real-ESRGAN upscale to use the
+GPU. To force a CPU installation, run:
+
+  python3 installer.py --no-cuda
+
+If NVIDIA is detected but CUDA is still unavailable, update the NVIDIA driver
+and use PyTorch's current official selector:
+  https://pytorch.org/get-started/locally/
+
+
+FIRST START AND API KEYS
+------------------------
+1. Start the app and open Settings.
+2. Add a GEMINI_API_KEY. Create one in Google AI Studio:
+   https://aistudio.google.com/app/apikey
+3. Save settings, then restart the app after adding a new API key.
+
+Gemini text generation has a free tier and is enough to write scripts. Gemini
+image generation requires billing. If billing is unavailable, choose the free
+Pollinations image backend or Free stock mode. Pexels and Pixabay keys are free
+and optional; Wikimedia Commons needs no key.
+
+
+OPTIONAL: ELEVENLABS NARRATION
+------------------------------
+ElevenLabs is optional. Add ELEVENLABS_API_KEY in Settings when you want its
+premium narration, generated music or generated sound effects. The free plan
+currently includes 10,000 credits per month. The multilingual v2 narration
+model uses approximately one credit per text character.
+
+Captions do NOT require ElevenLabs. The app aligns known script words to audio
+locally with Whisper. Burn-in captions can be enabled or disabled per video.
+
+Without ElevenLabs, select Gemini as the TTS backend. Usage and availability
+depend on the Gemini plan attached to your API key.
+
+
+OPTIONAL: PAID GEMINI IMAGES AND APPROXIMATE COSTS
+--------------------------------------------------
+Google's published standard prices on August 14, 2026 for Gemini 3.1 Flash
+Image are approximately:
+
+  1K image:  $0.067 each
+  2K image:  $0.101 each
+  4K image:  $0.151 each
+
+Examples before small text/input charges:
+
+  12 separate 2K images: about $1.21
+  20 separate 2K images: about $2.02
+  30 separate 2K images: about $3.03
+
+This app can combine four shots into one 4K contact sheet. When that option is
+successful, four shots cost about $0.151 instead of about $0.404 for four
+separate 2K images. Redraws, character references, animation patches, music,
+sound effects and narration can add cost. The app measures actual provider
+usage and asks for confirmation before paid cloud stages.
+
+Official current pricing:
+  https://ai.google.dev/gemini-api/docs/pricing
+  https://elevenlabs.io/pricing
+
+
+YOUR FIRST FREE TEST
+--------------------
+1. Open New Video.
+2. Choose Short.
+3. Choose Free stock, or Generated visuals with Pollinations selected in
+   Settings.
+4. Enter a simple topic and keep Stop after script enabled.
+5. Click Create Short.
+6. Read the script before approving any cloud generation.
+7. Open Queue to watch progress and Projects to review the result.
+
+Depth parallax and micro-animation are OFF by default. Normal camera pans,
+pushes, pulls and transitions still work, but the picture is not split into
+estimated depth layers and no paid animation patches are generated. This is
+faster, costs no animation-generation credits, and avoids stretching
+illustrated characters. Enable either option only after a preview looks clean.
+
+
+WHERE THE FILES GO
+------------------
+Every project is created inside output/PROJECT-NAME/. A typical project includes:
+
+  video.mp4       finished video
+  youtube.txt     title, description, tags and upload notes
+  captions.srt    separate YouTube subtitle file
+  script.md       narration and shot plan
+  thumbnail.png   generated thumbnail
+  project.json    editable project state
+  images/         generated or downloaded visual assets
+  audio/          narration, music and sound effects
+  qa.json         automated quality checks
+
+Keep output/ private unless you intentionally want to share its media.
+
+
+UPDATES
+-------
+If the project was cloned with Git, pull the latest version and run the
+installer again. If it was downloaded as a ZIP, download and extract the new
+version, then copy your private .env file only if you understand that it
+contains secrets. Never upload .env to GitHub or send it to another person.
+
+
+TROUBLESHOOTING
+---------------
+- App does not open: visit http://127.0.0.1:7860 manually in a browser.
+- Port already in use: an earlier app window is probably still running. Use it
+  or close its terminal before starting another copy.
+- Missing API key: add it in Settings and restart the app.
+- Gemini image 429 / limit 0: enable billing or choose Pollinations/free stock.
+- Slow render: leave depth parallax off, then disable micro-animation, 60fps or AI upscale.
+- NVIDIA present but rendering says CPU: update the driver and reinstall using
+  the command generated by https://pytorch.org/get-started/locally/.
+- Captions are slow on first use: Whisper downloads a local model once.
+- AI upscale is slow: the photographic model is much heavier than the
+  animation/vector model. GPU and computer speed determine render time.
+- Need a safe diagnostic: run .venv/bin/python check_setup.py on macOS/Linux or
+  .venv\Scripts\python.exe check_setup.py on Windows.
+
+
+SECURITY
+--------
+API keys are passwords. Store them only in .env or the app's Settings page.
+The Settings page never displays a saved key; it only says that the key is set.
+Do not show .env in a screen recording. Before publishing the repository, read
+SECURITY.md and verify that .env, output/, downloaded media and model weights
+are ignored by Git.

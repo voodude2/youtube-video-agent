@@ -15,6 +15,8 @@ numpy>=1.24.0
 # Apple Silicon GPU backend for the Real-ESRGAN anime/video upscaler.
 mlx>=0.32.0; platform_system == "Darwin" and platform_machine == "arm64"
 
+# Caption timing, depth and portable AI upscale. The guided installer replaces
+# this with an official CUDA wheel first when it detects an NVIDIA GPU.
 # Caption timing — forced alignment of the known script text to the audio.
 # stable-ts is what makes captions land on the syllable instead of drifting.
 torch
