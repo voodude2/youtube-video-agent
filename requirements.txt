@@ -1,0 +1,30 @@
+# Core
+python-dotenv>=1.0.0
+requests>=2.31.0
+pydantic>=2.7.0
+
+# Gemini — script writing and image generation
+google-genai>=2.0.0
+
+# Edit and encode
+moviepy>=2.1.2
+imageio-ffmpeg>=0.4.9
+Pillow>=9.2.0,<11.0
+numpy>=1.24.0
+
+# Apple Silicon GPU backend for the Real-ESRGAN anime/video upscaler.
+mlx>=0.32.0; platform_system == "Darwin" and platform_machine == "arm64"
+
+# Caption timing — forced alignment of the known script text to the audio.
+# stable-ts is what makes captions land on the syllable instead of drifting.
+torch
+openai-whisper
+stable-ts>=2.19
+
+# Depth estimation for 2.5D parallax (Depth Anything V2, runs on MPS/CUDA/CPU)
+transformers>=4.45
+
+# The app — a local web UI over the same pipeline main.py drives.
+fastapi>=0.115
+python-multipart>=0.0.18
+uvicorn[standard]>=0.32

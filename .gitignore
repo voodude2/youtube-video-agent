@@ -1,0 +1,58 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+service-account*.json
+token*.json
+secrets/
+
+# Generated assets
+assets/images/
+assets/audio/
+output/
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.wav
+*.mp3
+legacy/*.jpg
+legacy/*.jpeg
+legacy/*.png
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local editor / agent state
+.claude/
+.codex/
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Downloaded model weights
+*.pt
+*.pth
+*.onnx
+*.safetensors

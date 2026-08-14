@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shorts Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<nav id="rail">
+  <div class="brand">📱 <span>Shorts</span></div>
+  <button class="tab" data-view="new">New video</button>
+  <button class="tab" data-view="queue">Queue <span id="queue-badge" class="badge"></span></button>
+  <button class="tab" data-view="projects">Projects</button>
+  <button class="tab" data-view="cut">Long → Short</button>
+  <button class="tab" data-view="upscale">Upscale</button>
+  <button class="tab" data-view="settings">Settings</button>
+  <div class="rail-foot" id="rail-status">idle</div>
+</nav>
+
+<main>
+
+  <!-- ── New Short ──────────────────────────────────────────────────── -->
+  <section class="view" id="view-new">
+    <header><h1>New video</h1>
+      <p class="sub" id="format-sub">One claim, told straight. Hook first, loop at the end.</p></header>
+
+    <div class="card">
+      <div class="segmented" id="f-format">
+        <button data-format="short" class="on">📱 Short<small>vertical, under a minute</small></button>
+        <button data-format="long">🎬 Documentary<small>16:9, several minutes</small></button>
+      </div>
+
+      <div class="segmented modes" id="f-source">
+        <button data-free="0" class="on">✏️ Generated<small>drawn by Gemini, any of 21 looks</small></button>
+        <button data-free="1">🆓 Free stock<small>real video from Pexels &amp; co · $0 on pictures</small></button>
+      </div>
+      <p class="hint" id="f-source-note" style="margin:-8px 0 18px"></p>
+
+      <label class="field">
+        <span>What is it about?</span>
+        <textarea id="f-topic" rows="3"
+          placeholder="The undersea cables that carry the internet keep getting cut, and almost nobody is punished for it"></textarea>
+      </label>
+
+      <div class="row">
+        <label class="field grow">
+          <span>Length <b id="f-length-out"></b></span>
+          <input type="range" id="f-seconds" min="15" max="59" step="1" value="40">
+          <input type="range" id="f-minutes" min="1" max="20" step="0.5" value="5" hidden>
+          <small id="f-length-hint"></small>
+        </label>
+        <label class="field">
+          <span>Language</span>
+          <input id="f-language" value="English">
+        </label>
+      </div>
+
+      <div class="field">
+        <span>Look</span>
+        <div class="styles" id="f-style"></div>
+      </div>
+
+      <label class="field">
+        <span>Research notes <small>optional — treated as authoritative</small></span>
+        <textarea id="f-brief" rows="3" placeholder="Facts, dates, an angle, a full treatment to follow…"></textarea>
+      </label>
+
+      <details class="advanced">
+        <summary>Production settings</summary>
+        <div class="row">
+          <label class="field grow">
+            <span>Image model</span>
+            <select id="f-image-model"></select>
+            <small id="f-image-model-hint"></small>
+          </label>
+          <label class="field"><span>Voice</span>
+            <input id="f-voice" placeholder="from .env" readonly>
+            <small><a href="#" id="f-voice-pick">choose a narrator →</a></small>
+          </label>
+          <label class="field"><span>TTS</span>
+            <select id="f-tts"><option value="">from .env</option>
+              <option>elevenlabs</option><option>gemini</option></select></label>
+          <label class="field"><span>Motion</span>
+            <select id="f-motion"><option value="">from the format</option>
+              <option>subtle</option><option>medium</option><option>strong</option></select></label>
+        </div>
+        <div class="row checks">
+          <label class="check"><input type="checkbox" id="f-draft"> Draft render (720p, fast)</label>
+          <label class="check"><input type="checkbox" id="f-parallax" checked> Depth parallax</label>
+          <label class="check"><input type="checkbox" id="f-sfx" checked> Sound effects</label>
+          <label class="check"><input type="checkbox" id="f-loudness" checked> Normalise to −14 LUFS</label>
+          <label class="check" title="Burn captions into the picture. Off by default — YouTube captions the upload itself. Shorts get word pop, the long form calm phrases.">
+            <input type="checkbox" id="f-captions"> Burn-in captions</label>
+          <label class="check" title="One grounded search call. Checks the finished narration against sources before anything is drawn.">
+            <input type="checkbox" id="f-factcheck" checked> Fact-check the script</label>
+          <label class="check" title="One grounded search call before writing. Skipped automatically when you supply research notes.">
+            <input type="checkbox" id="f-research" checked> Research first</label>
+          <label class="check" id="f-vertical-wrap" hidden><input type="checkbox" id="f-vertical"> Vertical 9:16</label>
+        </div>
+
+      </details>
+
+      <label class="check big"><input type="checkbox" id="f-review" checked>
+        <span><b>Stop after the script</b> — read and fix the narration before
+        anything is drawn or recorded. This is where the money is.</span></label>
+
+      <div class="actions">
+        <button class="primary" id="btn-create">Write it</button>
+        <span class="hint" id="create-hint"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Queue ──────────────────────────────────────────────────────── -->
+  <section class="view" id="view-queue">
+    <header><h1>Queue</h1><p class="sub">One job at a time. Renders cannot be interrupted safely.</p></header>
+    <div class="split">
+      <div class="list" id="job-list"></div>
+      <div class="detail" id="job-detail">
+        <p class="empty">Pick a job.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Projects ───────────────────────────────────────────────────── -->
+  <section class="view" id="view-projects">
+    <header><h1>Projects</h1>
+      <p class="sub">Everything in <code>output/</code>.</p></header>
+    <div id="project-grid" class="grid"></div>
+    <div id="project-detail"></div>
+  </section>
+
+  <!-- ── Long → Short ───────────────────────────────────────────────── -->
+  <section class="view" id="view-cut">
+    <header><h1>Long → Short</h1>
+      <p class="sub">Pick shots from a finished documentary. Costs nothing —
+        every still, voice line and depth map is reused.</p></header>
+    <div class="card">
+      <label class="field"><span>Documentary</span><select id="cut-project"></select></label>
+      <div id="cut-strip" class="strip"></div>
+      <div class="actions">
+        <span class="hint" id="cut-summary">Nothing selected.</span>
+        <button class="primary" id="btn-cut" disabled>Cut the Short</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Upscale ────────────────────────────────────────────────────── -->
+  <section class="view" id="view-upscale">
+    <header><h1>Upscale</h1>
+      <p class="sub">Enlarge a finished video, smooth its motion, or crop it to
+        9:16. Runs on this machine — no API, no cost.</p></header>
+
+    <div class="card">
+      <div class="drop" id="up-drop">
+        <input type="file" id="up-file" accept="video/*" hidden>
+        <b>Drop a video here</b>
+        <small>or <button type="button" class="link" id="up-browse">choose a file</button>
+          — mp4, mov, mkv, webm</small>
+        <div class="bar" id="up-bar" hidden><i></i></div>
+      </div>
+
+      <label class="field"><span>Video</span>
+        <select id="up-source"></select>
+        <small>Anything in <code>output/</code>, plus every project's render.</small>
+      </label>
+
+      <div class="row">
+        <label class="field grow"><span>Enlarge</span>
+          <select id="up-model">
+            <option value="">Don't enlarge</option>
+            <option value="animevideo" selected>AI — animation and vector art</option>
+            <option value="general">AI — filmed footage (much slower)</option>
+            <option value="lanczos">Plain resample (instant, invents nothing)</option>
+          </select>
+          <small id="up-model-hint"></small>
+        </label>
+        <label class="field"><span>Scale</span>
+          <select id="up-scale"><option>2</option><option>1</option></select></label>
+      </div>
+
+      <div class="row checks">
+        <label class="check" title="Generates the in-between frames. Best on filmed motion; animation drawn on twos can smear.">
+          <input type="checkbox" id="up-60fps"> Interpolate to 60fps</label>
+        <label class="check" title="Crops 16:9 to 9:16 with a crop that follows the movement, rather than staring at the centre.">
+          <input type="checkbox" id="up-vertical"> Crop to 9:16, tracking the action</label>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="btn-upscale">Process</button>
+        <span class="hint" id="up-hint"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Settings ───────────────────────────────────────────────────── -->
+  <section class="view" id="view-settings">
+    <header><h1>Settings</h1><p class="sub" id="settings-path"></p></header>
+
+    <div class="card">
+      <h2 style="margin-top:0">Narrator</h2>
+      <p class="sub" style="margin-bottom:14px">Best suited to a documentary read first.
+        Previews are ElevenLabs' own files — playing them costs nothing.</p>
+      <div class="voices" id="voice-list"></div>
+    </div>
+
+    <div id="settings-form"></div>
+    <div class="actions">
+      <button class="primary" id="btn-settings">Save</button>
+      <span class="hint" id="settings-hint"></span>
+    </div>
+  </section>
+
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
