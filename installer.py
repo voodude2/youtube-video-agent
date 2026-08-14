@@ -138,7 +138,8 @@ def main() -> int:
             print("Update the NVIDIA driver, then use the official selector at:")
             print("https://pytorch.org/get-started/locally/")
         print("Open Start.command on macOS, Start.bat on Windows, or run ./start.sh on Linux.")
-        print("Then add API keys in Settings. A paid subscription is not required for free mode.")
+        print("Add an ElevenLabs API key in Settings for natural narration.")
+        print("Gemini is optional for the ChatGPT/Codex workflow.")
     return 0
 
 

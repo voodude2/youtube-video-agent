@@ -126,20 +126,23 @@ cp .env.example .env      # then add the keys you want to use
 See [SECURITY.md](SECURITY.md) for the disclosure process and the repository's
 safe-publishing checklist.
 
-Available integrations:
+Required and optional integrations:
 
-- **`GEMINI_API_KEY`** — script and images. Script writing runs on the free
-  tier. **Image generation does not**: every Gemini image model — the ones
+- **`ELEVENLABS_API_KEY`** — required for the natural narration workflow shown
+  in the tutorial. It can also generate music and sound effects. Captions are
+  aligned locally with Whisper and do not consume ElevenLabs credits.
+- **`GEMINI_API_KEY`** — optional in the ChatGPT/Codex workflow, because
+  ChatGPT can write the script and generate the scene images itself. Add Gemini
+  only when you want the local web app to write scripts or create Gemini images
+  autonomously. Script writing has a free tier. **Image generation does not**:
+  every Gemini image model — the ones
   marketed as *Nano Banana* (`gemini-2.5-flash-image`), *Nano Banana Pro*
   (`gemini-3-pro-image`) and the newer `gemini-3.1-flash-image` we default to —
   returns `429 RESOURCE_EXHAUSTED` with `limit: 0` until billing is enabled on
   the Google Cloud project behind the key. Until then the agent automatically
   falls back to the free Pollinations endpoint, which works but has no
   reference-image support — so character consistency is weaker. Enable billing
-  at [aistudio.google.com](https://aistudio.google.com) to get the real thing.
-- **`ELEVENLABS_API_KEY`** — optional premium narration, music and sound
-  effects. Set `TTS_BACKEND=gemini` to use Gemini's TTS instead. Captions are
-  aligned locally with Whisper and do not require ElevenLabs.
+  at [aistudio.google.com](https://aistudio.google.com) to use those models.
 
 ---
 

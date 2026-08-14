@@ -526,8 +526,8 @@ SECRET = re.compile(r"KEY|TOKEN|SECRET", re.I)
 # untouched — this is a form over the settings worth changing often, not a
 # replacement for the file.
 SETTINGS_FIELDS = [
-    {"key": "GEMINI_API_KEY", "label": "Gemini API key", "group": "Keys"},
-    {"key": "ELEVENLABS_API_KEY", "label": "ElevenLabs API key", "group": "Keys"},
+    {"key": "GEMINI_API_KEY", "label": "Gemini API key (optional)", "group": "Keys"},
+    {"key": "ELEVENLABS_API_KEY", "label": "ElevenLabs API key (required voice)", "group": "Keys"},
     {"key": "ELEVENLABS_VOICE_ID", "label": "Voice id", "group": "Voice"},
     {"key": "TTS_BACKEND", "label": "TTS backend", "group": "Voice",
      "options": ["elevenlabs", "gemini"]},
@@ -569,6 +569,12 @@ def _read_env() -> dict[str, str]:
         # Trailing comments are common in this file and are not part of a value.
         values[key.strip()] = value.split("#")[0].strip().strip('"').strip("'")
     return values
+
+
+def _secret_is_configured(value: str) -> bool:
+    """Treat the safe values in .env.example as empty, not as live keys."""
+    cleaned = value.strip().lower()
+    return bool(cleaned) and not cleaned.startswith(("your_", "example", "placeholder"))
 
 
 def _effective_defaults() -> dict[str, str]:
@@ -614,11 +620,12 @@ def get_settings() -> dict:
     for field in SETTINGS_FIELDS:
         secret = bool(SECRET.search(field["key"]))
         value = values.get(field["key"], "")
+        configured = _secret_is_configured(value)
         fields.append({
             **field,
             "value": "" if secret else value,
             "secret": secret,
-            "set": bool(value),
+            "set": configured,
             "default": "" if secret else defaults.get(field["key"], ""),
         })
     return {"fields": fields, "path": str(ENV_PATH)}
@@ -708,7 +715,7 @@ def voices() -> dict:
     import requests
 
     key = _read_env().get("ELEVENLABS_API_KEY") or os.getenv("ELEVENLABS_API_KEY", "")
-    if not key:
+    if not _secret_is_configured(key):
         return {"voices": [], "error": "No ELEVENLABS_API_KEY set."}
 
     try:

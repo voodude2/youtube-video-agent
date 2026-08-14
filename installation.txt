@@ -8,10 +8,11 @@ can write the script, create or find visuals, record narration, align captions,
 add music and sound effects, render locally, repurpose a long video as a Short,
 and upscale an existing video.
 
-There is a free workflow. A free Gemini API key can write the script, while
-Pollinations or free stock libraries provide visuals and your computer performs
-the edit, captions and render. Optional paid services improve image consistency,
-voice quality, music and sound effects.
+In the ChatGPT/Codex workflow, Google Gemini is optional: ChatGPT can write the
+script and generate the scene images itself, while your computer performs the
+edit, captions and render. ElevenLabs is required for the natural narration
+workflow demonstrated in the tutorial. Its free allowance may be enough for
+small tests; larger projects depend on the credits available on your account.
 
 
 BEFORE YOU START
@@ -93,31 +94,33 @@ and use PyTorch's current official selector:
   https://pytorch.org/get-started/locally/
 
 
-FIRST START AND API KEYS
-------------------------
+FIRST START — REQUIRED NARRATION KEY
+------------------------------------
 1. Start the app and open Settings.
-2. Add a GEMINI_API_KEY. Create one in Google AI Studio:
-   https://aistudio.google.com/app/apikey
-3. Save settings, then restart the app after adding a new API key.
+2. Add an ELEVENLABS_API_KEY. Create one in ElevenLabs:
+   https://elevenlabs.io/app/settings/api-keys
+3. Save settings, then restart the app.
 
-Gemini text generation has a free tier and is enough to write scripts. Gemini
-image generation requires billing. If billing is unavailable, choose the free
-Pollinations image backend or Free stock mode. Pexels and Pixabay keys are free
-and optional; Wikimedia Commons needs no key.
+ElevenLabs provides the natural narration used by this workflow. It can also
+generate music and sound effects. Captions do not require ElevenLabs credits:
+the app aligns the known script to the finished voice locally with Whisper.
 
 
-OPTIONAL: ELEVENLABS NARRATION
-------------------------------
-ElevenLabs is optional. Add ELEVENLABS_API_KEY in Settings when you want its
-premium narration, generated music or generated sound effects. The free plan
-currently includes 10,000 credits per month. The multilingual v2 narration
-model uses approximately one credit per text character.
+OPTIONAL: GOOGLE GEMINI API
+---------------------------
+The GEMINI_API_KEY is optional for the ChatGPT/Codex workflow. Add it only when
+you want the local web app to write scripts or generate Gemini images without
+ChatGPT creating those assets in the conversation. Create a key here:
+  https://aistudio.google.com/app/apikey
 
-Captions do NOT require ElevenLabs. The app aligns known script words to audio
-locally with Whisper. Burn-in captions can be enabled or disabled per video.
+Gemini text generation has a free tier. Gemini image generation requires
+billing. If billing is unavailable, use ChatGPT-generated images, Pollinations,
+Free stock mode, Pexels, Pixabay or Wikimedia Commons. Pexels and Pixabay keys
+are free and optional; Wikimedia Commons needs no key.
 
-Without ElevenLabs, select Gemini as the TTS backend. Usage and availability
-depend on the Gemini plan attached to your API key.
+ElevenLabs account limits and pricing can change, so check the current account
+page before a long narration. The multilingual v2 model generally consumes
+approximately one credit per text character.
 
 
 OPTIONAL: PAID GEMINI IMAGES AND APPROXIMATE COSTS
@@ -146,16 +149,20 @@ Official current pricing:
   https://elevenlabs.io/pricing
 
 
-YOUR FIRST FREE TEST
---------------------
-1. Open New Video.
-2. Choose Short.
-3. Choose Free stock, or Generated visuals with Pollinations selected in
-   Settings.
-4. Enter a simple topic and keep Stop after script enabled.
-5. Click Create Short.
-6. Read the script before approving any cloud generation.
-7. Open Queue to watch progress and Projects to review the result.
+YOUR FIRST CHATGPT/CODEX TEST
+-----------------------------
+1. Open ChatGPT with Codex and choose Open Folder.
+2. Select the extracted AI Video Agent folder.
+3. Ask ChatGPT to read README.md and run a safe setup check.
+4. Request a short test video. Ask ChatGPT to write the script and generate the
+   scene images itself, or use Pollinations/free stock. Keep ElevenLabs enabled
+   for the natural narration.
+5. Ask it to stop before any paid cloud generation and show you the script.
+6. Approve the script, let ChatGPT run the local renderer, then open the result
+   inside output/.
+
+The optional localhost web app can also create projects autonomously, but its
+automatic script-writing path currently requires a Gemini API key.
 
 Depth parallax and micro-animation are OFF by default. Normal camera pans,
 pushes, pulls and transitions still work, but the picture is not split into

@@ -13,7 +13,6 @@ paid key and nothing on a free one.
 
 import os
 import re
-import sys
 
 from dotenv import load_dotenv
 
@@ -26,6 +25,12 @@ IMAGE_MODELS = [
     ("gemini-2.5-flash-image", 'the original "Nano Banana"'),
     ("gemini-3-pro-image", '"Nano Banana Pro" — best quality'),
 ]
+
+
+def configured(name: str) -> bool:
+    """Placeholder values copied from .env.example are not real API keys."""
+    value = os.getenv(name, "").strip().lower()
+    return bool(value) and not value.startswith(("your_", "example", "placeholder"))
 
 
 def line(status: str, label: str, detail: str = "") -> None:
@@ -122,8 +127,8 @@ def check_elevenlabs() -> bool:
     import requests
 
     key = os.getenv("ELEVENLABS_API_KEY", "")
-    if not key:
-        line(WARN, "ElevenLabs (narrator)", "no ELEVENLABS_API_KEY — will use Gemini TTS")
+    if not configured("ELEVENLABS_API_KEY"):
+        line(FAIL, "ElevenLabs (natural narrator)", "required key is not configured")
         return False
 
     voice = os.getenv("ELEVENLABS_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb")
@@ -145,7 +150,7 @@ def check_elevenlabs() -> bool:
         line(OK, "ElevenLabs (narrator)", f"voice {voice}")
         return True
     if "quota_exceeded" in response.text:
-        line(FAIL, "ElevenLabs (narrator)", "out of credits — will use Gemini TTS")
+        line(FAIL, "ElevenLabs (natural narrator)", "out of narration credits")
     else:
         line(FAIL, "ElevenLabs (narrator)", f"{response.status_code}: {response.text[:60]}")
     return False
@@ -193,25 +198,27 @@ def main() -> None:
     print("  Documentary Agent — setup check")
     print("=" * 70)
 
-    if not os.getenv("GEMINI_API_KEY"):
-        print(f"\n  {FAIL} GEMINI_API_KEY is not set. Copy .env.example to .env first.\n")
-        sys.exit(1)
-
-    print("\nScript")
-    text_ok = check_gemini_text()
-
-    print("\nImages")
-    images_ok = check_gemini_images()
-
-    print("\nVoice")
+    print("\nRequired voice")
     eleven_ok = check_elevenlabs()
-    gemini_tts_ok = check_gemini_tts()
+
+    gemini = configured("GEMINI_API_KEY")
+    print("\nOptional Gemini automation")
+    if gemini:
+        text_ok = check_gemini_text()
+        images_ok = check_gemini_images()
+        gemini_tts_ok = check_gemini_tts()
+    else:
+        line(WARN, "Gemini API", "not configured — optional for ChatGPT/Codex workflow")
+        text_ok = images_ok = gemini_tts_ok = False
 
     print("\nLocal")
     check_local()
 
     print("\n" + "-" * 70)
-    if images_ok:
+    if not gemini:
+        print("  ChatGPT/Codex can still write the script and generate scene images")
+        print("  in the conversation. The local web app's Gemini auto-writer is disabled.")
+    elif images_ok:
         print("  Images will come from Gemini — character sheets and reference")
         print("  images work, so faces stay consistent across shots.")
     else:
@@ -225,14 +232,16 @@ def main() -> None:
         print("  project it belongs to, then enable billing on THAT project")
         print("  (or create a new key inside the project that already has it).")
 
-    if not (eleven_ok or gemini_tts_ok):
-        print("\n  No working narrator. Add ElevenLabs credits or fix the Gemini key.")
-    elif not eleven_ok:
-        print("\n  Narration will use the Gemini voice (free tier: 3 calls/minute,")
-        print("  so a 25-shot film takes about 9 minutes to narrate).")
+    if not eleven_ok:
+        print("\n  Natural narration is not ready. Add a real ElevenLabs API key")
+        print("  in Settings before producing the final voice track.")
+        if gemini_tts_ok:
+            print("  Gemini TTS is reachable as a fallback, but it is not the")
+            print("  natural narration workflow demonstrated in the tutorial.")
 
-    if not text_ok:
-        print("\n  The script writer is down — nothing can be generated at all.")
+    if gemini and not text_ok:
+        print("\n  Gemini's local-web auto-writer is unavailable. The ChatGPT/Codex")
+        print("  conversation workflow can still prepare the project assets.")
     print("-" * 70 + "\n")
 
 
