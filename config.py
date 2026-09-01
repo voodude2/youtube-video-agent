@@ -68,6 +68,7 @@ class Pacing:
     # The edit
     tail: float                 # black after the final word
     open_fade: float            # fade up on the first shot
+    music_fade_in: float        # how long the bed takes to arrive
     crossfade: float
     dip: float
 
@@ -90,6 +91,7 @@ PACING: dict[str, Pacing] = {
         silent_beat=2.4,
         tail=1.6,
         open_fade=1.0,
+        music_fade_in=float(os.getenv("MUSIC_FADE_IN", 2.0)),
         crossfade=0.65,
         dip=0.45,
         voice_speed=float(os.getenv("VOICE_SPEED", 0.85)),
@@ -111,6 +113,10 @@ PACING: dict[str, Pacing] = {
         # the loop dies, so the tail is only long enough to avoid a hard clip.
         tail=float(os.getenv("SHORTS_TAIL", 0.25)),
         open_fade=0.0,          # frame one is already the content
+        # A documentary can afford two seconds of bed arriving. A Short cannot:
+        # two seconds is five per cent of the runtime and it is spent on the
+        # hook, the one moment the music most needs to already be there.
+        music_fade_in=float(os.getenv("SHORTS_MUSIC_FADE_IN", 0.15)),
         crossfade=0.22,
         dip=0.18,
         voice_speed=float(os.getenv("SHORTS_VOICE_SPEED", 1.0)),

@@ -56,3 +56,11 @@ Thumbs.db
 *.pth
 *.onnx
 *.safetensors
+
+# Local Node dependencies and HyperFrames render workspaces
+node_modules/
+hyperframes/
+
+# User-specific render experiments and generated visual workspaces
+assets/agi_*/
+scripts/

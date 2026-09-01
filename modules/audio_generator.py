@@ -625,7 +625,7 @@ def build_narration_track(
             music = music.subclipped(0, total_duration)
 
         gain = _bed_gain(cfg.music, clips, cfg)
-        fade_in = min(2.0, total_duration * 0.15)
+        fade_in = min(cfg.pacing.music_fade_in, total_duration * 0.15)
         fade_out = min(4.0, total_duration * 0.25)
         effects = [
             afx.MultiplyVolume(gain),
